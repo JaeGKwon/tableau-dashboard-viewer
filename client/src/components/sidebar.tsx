@@ -33,7 +33,7 @@ export function Sidebar({
       <aside className={`sidebar-dark text-white w-72 flex-shrink-0 ${
         isMobileMenuOpen ? 'fixed inset-y-0 left-0 z-50' : 'mobile-hidden'
       } md:relative md:flex md:flex-col`}>
-        <div className="p-6 border-b border-white/10">
+        <div className="px-6 py-4 border-b border-white/10">
           <h2 className="text-lg font-semibold" data-testid="text-sidebar-title">
             Dashboards
           </h2>

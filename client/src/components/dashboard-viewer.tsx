@@ -28,7 +28,7 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
   return (
     <div className="flex-1 flex flex-col">
       {/* Dashboard Header */}
-      <div className="bg-card border-b border-border p-4">
+      <div className="bg-card border-b border-border px-4 py-4">
         <div>
           <h2 className="text-xl font-semibold text-foreground" data-testid="text-dashboard-title">
             {dashboard.name}
