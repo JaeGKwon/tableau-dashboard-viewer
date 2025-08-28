@@ -16,7 +16,7 @@ export default function DashboardPage() {
   const queryClient = useQueryClient();
 
   // Check authentication status
-  const { data: authStatus, isLoading: isCheckingAuth } = useQuery<{isAuthenticated: boolean; user: any}>({
+  const { data: authStatus, isLoading: isCheckingAuth, refetch: refetchAuthStatus } = useQuery<{isAuthenticated: boolean; user: any}>({
     queryKey: ["/api/auth/status"],
     refetchInterval: 5 * 60 * 1000, // Check every 5 minutes
   });
@@ -47,17 +47,17 @@ export default function DashboardPage() {
       
       return await response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setAuthToken(data.token);
       setLoginError(null);
       localStorage.setItem('tableau-auth-token', data.token);
       localStorage.setItem('tableau-user-id', data.userId);
       
-      // Invalidate and refetch auth status
-      queryClient.invalidateQueries({ queryKey: ["/api/auth/status"] });
+      // Immediately refetch auth status
+      await refetchAuthStatus();
       
       // Set first dashboard as selected
-      setTimeout(() => setSelectedDashboard(dashboards[0]), 500);
+      setTimeout(() => setSelectedDashboard(dashboards[0]), 100);
     },
     onError: (error: any) => {
       console.error("Login failed:", error);
@@ -88,8 +88,10 @@ export default function DashboardPage() {
     const savedToken = localStorage.getItem('tableau-auth-token');
     if (savedToken) {
       setAuthToken(savedToken);
+      // Immediately check auth status if we have a saved token
+      refetchAuthStatus();
     }
-  }, []);
+  }, [refetchAuthStatus]);
 
   // Invalidate queries when auth token changes
   useEffect(() => {
