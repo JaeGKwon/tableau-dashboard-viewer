@@ -18,7 +18,6 @@ export default function DashboardPage() {
   // Check authentication status
   const { data: authStatus, isLoading: isCheckingAuth } = useQuery<{isAuthenticated: boolean; user: any}>({
     queryKey: ["/api/auth/status"],
-    enabled: !!authToken,
     refetchInterval: 5 * 60 * 1000, // Check every 5 minutes
   });
 
@@ -96,6 +95,26 @@ export default function DashboardPage() {
   useEffect(() => {
     if (authToken) {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/status"] });
+    }
+  }, [authToken, queryClient]);
+
+  // Set auth token in headers for API requests
+  useEffect(() => {
+    if (authToken) {
+      // Update default headers for subsequent requests
+      queryClient.setQueryDefaults(["/api/auth/status"], {
+        queryFn: async () => {
+          const response = await fetch("/api/auth/status", {
+            headers: {
+              'X-Tableau-Auth': authToken
+            }
+          });
+          if (!response.ok) {
+            throw new Error('Failed to check auth status');
+          }
+          return response.json();
+        }
+      });
     }
   }, [authToken, queryClient]);
 
