@@ -19,9 +19,9 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       return baseUrl;
     }
     
-    // For Tableau Cloud, we need to use a different approach
-    // Create a proxy URL through our backend that handles authentication
-    return `/api/dashboard-proxy?url=${encodeURIComponent(baseUrl)}&token=${authStatus.user.token}`;
+    // For Tableau Server/Cloud, try adding the token as a parameter
+    const separator = baseUrl.includes('?') ? '&' : '?';
+    return `${baseUrl}${separator}:auth_token=${authStatus.user.token}&:refresh=yes`;
   };
 
   if (!dashboard) {
@@ -67,25 +67,13 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full p-8">
-              <div className="text-center max-w-md">
-                <h3 className="text-xl font-semibold mb-4">Ready to view your dashboard</h3>
-                <p className="text-muted-foreground mb-6">
-                  Since you're authenticated as {authStatus?.user?.name || 'User'}, 
-                  click below to open your {dashboard.name} in a new tab.
-                </p>
-                <button
-                  onClick={() => window.open(dashboard.url, '_blank')}
-                  className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors"
-                  data-testid="button-open-dashboard"
-                >
-                  Open {dashboard.name}
-                </button>
-                <p className="text-sm text-muted-foreground mt-4">
-                  The dashboard will open in Tableau with your authenticated session.
-                </p>
-              </div>
-            </div>
+            <iframe
+              src={authStatus?.user?.token ? getAuthenticatedUrl(dashboard.url) : dashboard.url}
+              className="w-full h-full border-0"
+              title={dashboard.name}
+              allow="fullscreen"
+              data-testid="iframe-dashboard"
+            />
           )}
         </div>
       </div>
