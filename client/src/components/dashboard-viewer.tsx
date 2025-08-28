@@ -23,11 +23,11 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       setIframeError(false);
       setIframeLoading(true);
       
-      // Set a reasonable timeout to detect iframe connection issues
+      // Give iframe much longer to load and try to avoid fallback
       const timeout = setTimeout(() => {
         setIframeLoading(false);
-        setIframeError(true);
-      }, 5000); // 5 second timeout - if it doesn't load, show fallback
+        // Don't auto-show error, let iframe keep trying
+      }, 30000); // 30 second timeout
       
       return () => clearTimeout(timeout);
     }
@@ -45,8 +45,13 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
 
   // Create authenticated URL for iframe with embed parameters
   const getAuthenticatedUrl = (baseUrl: string) => {
-    // Use the URL as-is since it's already formatted for embedding
-    return baseUrl;
+    if (!authStatus?.user?.token) {
+      return baseUrl;
+    }
+    
+    // Try multiple embedding approaches
+    const embedParams = '?:embed=yes&:showAppBanner=false&:toolbar=no&:tabs=no&:refresh=yes';
+    return baseUrl + embedParams;
   };
 
   if (!dashboard) {
@@ -84,51 +89,28 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       {/* Dashboard Content */}
       <div className="flex-1 p-4">
         <div className="iframe-container bg-card rounded-lg shadow-sm border border-border overflow-hidden">
-          {/* Always try to show iframe first, with loading overlay */}
+          {/* Always try to show iframe first, with minimal fallback */}
           <div className="relative w-full h-full">
             <iframe
               src={getAuthenticatedUrl(dashboard.url)}
               className="w-full h-full border-0"
               title={dashboard.name}
               allow="fullscreen"
+              sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
               onLoad={handleIframeLoad}
               onError={handleIframeError}
               data-testid="iframe-dashboard"
             />
             
             {(isLoading || iframeLoading) && (
-              <div className="absolute inset-0 flex items-center justify-center bg-card/90" data-testid="container-loading">
+              <div className="absolute inset-0 flex items-center justify-center bg-card/75" data-testid="container-loading">
                 <div className="text-center">
                   <div className="loading-spinner mx-auto mb-4"></div>
                   <p className="text-muted-foreground">
-                    {isLoading ? "Loading dashboard..." : "Connecting to Tableau..."}
+                    {isLoading ? "Loading dashboard..." : "Connecting to Tableau Server..."}
                   </p>
-                </div>
-              </div>
-            )}
-            
-            {iframeError && (
-              <div className="absolute inset-0 flex items-center justify-center bg-card/95" data-testid="container-iframe-fallback">
-                <div className="text-center max-w-lg p-8">
-                  <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
-                    <ExternalLink className="w-8 h-8 text-primary" />
-                  </div>
-                  <h3 className="text-xl font-semibold mb-4">Open {dashboard.name}</h3>
-                  <p className="text-muted-foreground mb-6">
-                    You're authenticated as <span className="font-medium">{authStatus?.user?.name || 'User'}</span>. 
-                    Due to Tableau's security settings, this dashboard needs to open in a new tab where 
-                    your session will work seamlessly.
-                  </p>
-                  <button
-                    onClick={() => window.open(dashboard.url, '_blank')}
-                    className="inline-flex items-center px-8 py-4 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors gap-3 text-lg"
-                    data-testid="button-open-external"
-                  >
-                    <ExternalLink className="w-5 h-5" />
-                    View Dashboard
-                  </button>
-                  <p className="text-xs text-muted-foreground mt-6">
-                    Your authentication token will automatically work in the new tab.
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Authenticating as {authStatus?.user?.name || 'User'}...
                   </p>
                 </div>
               </div>
