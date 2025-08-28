@@ -11,35 +11,35 @@ export const defaultDashboards: DashboardConfig[] = [
     id: "sales-performance",
     name: "Sales Performance",
     url: import.meta.env.VITE_TABLEAU_SALES_URL || "https://public.tableau.com/views/SalesPerformance/Dashboard",
-    icon: "📊",
+    icon: "",
     description: "Track sales metrics and performance indicators"
   },
   {
     id: "production-metrics",
     name: "Production Metrics",
     url: import.meta.env.VITE_TABLEAU_PRODUCTION_URL || "https://public.tableau.com/views/ProductionMetrics/Dashboard",
-    icon: "🏭",
+    icon: "",
     description: "Monitor production efficiency and output"
   },
   {
     id: "financial-overview",
     name: "Financial Overview",
     url: import.meta.env.VITE_TABLEAU_FINANCIAL_URL || "https://public.tableau.com/views/FinancialOverview/Dashboard",
-    icon: "💰",
+    icon: "",
     description: "View financial performance and trends"
   },
   {
     id: "quality-control",
     name: "Quality Control",
     url: import.meta.env.VITE_TABLEAU_QUALITY_URL || "https://public.tableau.com/views/QualityControl/Dashboard",
-    icon: "✅",
+    icon: "",
     description: "Quality metrics and compliance tracking"
   },
   {
     id: "supply-chain",
     name: "Supply Chain",
     url: import.meta.env.VITE_TABLEAU_SUPPLY_URL || "https://public.tableau.com/views/SupplyChain/Dashboard",
-    icon: "🚚",
+    icon: "",
     description: "Supply chain and logistics overview"
   }
 ];

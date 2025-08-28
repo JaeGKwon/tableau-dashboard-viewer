@@ -19,7 +19,7 @@ export function Header({
   isMobileMenuOpen
 }: HeaderProps) {
   return (
-    <header className="bg-white border-b border-border h-20 flex items-center justify-between px-6 shadow-sm">
+    <header className="bg-white border-b border-border h-16 flex items-center justify-between px-6 shadow-sm">
       <div className="flex items-center space-x-4">
         <Button
           variant="ghost"
@@ -32,9 +32,9 @@ export function Header({
         </Button>
         
         <div className="flex items-center space-x-6">
-          <TysonLogo className="h-12 w-auto" />
-          <div className="hidden sm:block w-px h-8 bg-border"></div>
-          <span className="hidden sm:block text-lg font-semibold text-muted-foreground">
+          <TysonLogo className="h-10 w-auto" />
+          <div className="hidden sm:block w-px h-6 bg-border ml-6 mr-4"></div>
+          <span className="hidden sm:block text-lg font-medium text-foreground">
             Motherboard Analytics
           </span>
         </div>

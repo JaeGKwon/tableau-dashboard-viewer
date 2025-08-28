@@ -35,7 +35,7 @@ export function Sidebar({
       } md:relative md:flex md:flex-col`}>
         <div className="p-6 border-b border-white/10">
           <h2 className="text-lg font-semibold" data-testid="text-sidebar-title">
-            Tableau Dashboards
+            Dashboards
           </h2>
           <p className="text-sm text-white/70 mt-1" data-testid="text-sidebar-subtitle">
             Select a dashboard to view
@@ -48,7 +48,7 @@ export function Sidebar({
               <Button
                 key={dashboard.id}
                 variant="ghost"
-                className={`w-full justify-start text-left p-4 h-auto transition-all duration-200 hover:bg-white/10 ${
+                className={`w-full justify-start text-left p-4 h-auto transition-all duration-200 hover:bg-white/10 rounded-md ${
                   selectedDashboard?.id === dashboard.id 
                     ? 'bg-accent text-accent-foreground font-medium' 
                     : 'text-white hover:text-white'
@@ -59,11 +59,10 @@ export function Sidebar({
                 }}
                 data-testid={`button-dashboard-${dashboard.id}`}
               >
-                <div className="flex items-center space-x-3 w-full">
-                  <span className="text-xl">{dashboard.icon}</span>
-                  <span className="flex-1">{dashboard.name}</span>
+                <div className="flex items-center justify-between w-full">
+                  <span className="flex-1 font-medium">{dashboard.name}</span>
                   {selectedDashboard?.id === dashboard.id && (
-                    <span className="text-sm">▶</span>
+                    <div className="w-1 h-6 bg-accent rounded-full"></div>
                   )}
                 </div>
               </Button>

@@ -62,6 +62,7 @@ export default {
           ring: "var(--sidebar-ring)",
         },
         tyson: {
+          navy: "var(--tyson-navy)",
           red: "var(--tyson-red)",
           gold: "var(--tyson-gold)",
           khaki: "var(--tyson-khaki)",

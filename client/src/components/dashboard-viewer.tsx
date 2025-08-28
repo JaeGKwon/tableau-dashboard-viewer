@@ -29,16 +29,13 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
     <div className="flex-1 flex flex-col">
       {/* Dashboard Header */}
       <div className="bg-card border-b border-border p-4">
-        <div className="flex items-center space-x-3">
-          <span className="text-2xl">{dashboard.icon}</span>
-          <div>
-            <h2 className="text-xl font-semibold text-foreground" data-testid="text-dashboard-title">
-              {dashboard.name}
-            </h2>
-            <p className="text-sm text-muted-foreground" data-testid="text-dashboard-subtitle">
-              Tableau Dashboard • {dashboard.description || "Interactive analytics dashboard"}
-            </p>
-          </div>
+        <div>
+          <h2 className="text-xl font-semibold text-foreground" data-testid="text-dashboard-title">
+            {dashboard.name}
+          </h2>
+          <p className="text-sm text-muted-foreground" data-testid="text-dashboard-subtitle">
+            Tableau Dashboard • {dashboard.description || "Interactive analytics dashboard"}
+          </p>
         </div>
       </div>
 
