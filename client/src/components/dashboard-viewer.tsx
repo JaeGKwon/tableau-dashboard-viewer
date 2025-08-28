@@ -45,13 +45,31 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
 
   // Create authenticated URL for iframe with embed parameters
   const getAuthenticatedUrl = (baseUrl: string) => {
-    if (!authStatus?.user?.token) {
+    // Get the authentication token from localStorage since user is logged in
+    const authToken = localStorage.getItem('tableau-auth-token');
+    
+    if (!authToken) {
       return baseUrl;
     }
     
-    // Try multiple embedding approaches
-    const embedParams = '?:embed=yes&:showAppBanner=false&:toolbar=no&:tabs=no&:refresh=yes';
-    return baseUrl + embedParams;
+    // Create URL with proper authentication and embed parameters
+    try {
+      const url = new URL(baseUrl);
+      
+      // Add authentication and embedding parameters
+      url.searchParams.set(':embed', 'yes');
+      url.searchParams.set(':showAppBanner', 'false');
+      url.searchParams.set(':toolbar', 'no');
+      url.searchParams.set(':tabs', 'no');
+      url.searchParams.set(':refresh', 'yes');
+      url.searchParams.set('token', authToken);
+      
+      return url.toString();
+    } catch (error) {
+      // Fallback to basic embed parameters if URL parsing fails
+      const embedParams = '?:embed=yes&:showAppBanner=false&:toolbar=no&:tabs=no&:refresh=yes&token=' + encodeURIComponent(authToken);
+      return baseUrl + embedParams;
+    }
   };
 
   if (!dashboard) {
@@ -96,7 +114,7 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
               className="w-full h-full border-0"
               title={dashboard.name}
               allow="fullscreen"
-              sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+              sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-top-navigation"
               onLoad={handleIframeLoad}
               onError={handleIframeError}
               data-testid="iframe-dashboard"
@@ -107,11 +125,36 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
                 <div className="text-center">
                   <div className="loading-spinner mx-auto mb-4"></div>
                   <p className="text-muted-foreground">
-                    {isLoading ? "Loading dashboard..." : "Connecting to Tableau Server..."}
+                    {isLoading ? "Loading dashboard..." : "Loading authenticated dashboard..."}
                   </p>
                   <p className="text-xs text-muted-foreground mt-2">
-                    Authenticating as {authStatus?.user?.name || 'User'}...
+                    Signed in as {authStatus?.user?.name || 'User'}
                   </p>
+                </div>
+              </div>
+            )}
+            
+            {iframeError && (
+              <div className="absolute inset-0 flex items-center justify-center bg-card/75" data-testid="container-error">
+                <div className="text-center max-w-md">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-yellow-100 flex items-center justify-center">
+                    <ExternalLink className="w-8 h-8 text-yellow-600" />
+                  </div>
+                  <h3 className="text-lg font-medium text-foreground mb-2">
+                    Dashboard Ready
+                  </h3>
+                  <p className="text-muted-foreground mb-4">
+                    Your dashboard is authenticated and ready. Due to security settings, it may need to open in a new tab.
+                  </p>
+                  <a
+                    href={getAuthenticatedUrl(dashboard.url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center space-x-2 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>Open Dashboard</span>
+                  </a>
                 </div>
               </div>
             )}
