@@ -10,7 +10,7 @@ export const defaultDashboards: DashboardConfig[] = [
   {
     id: "executive-dashboard",
     name: "Executive Dashboard",
-    url: "https://prod-useast-b.online.tableau.com/views/TF_Executive/ExecutiveDashboard?:embed=y&:toolbar=no&:tabs=no&:showVizHome=no",
+    url: "https://prod-useast-b.online.tableau.com/#/site/mxmanalytics/views/TF_Executive/ExecutiveDashboard?:iid=1",
     icon: "",
     description: "Executive level insights and key performance indicators"
   },
