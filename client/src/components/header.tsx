@@ -43,7 +43,6 @@ export function Header({
       <div className="flex items-center space-x-4">
         
         <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium">
-          <span data-testid="text-user-initials">{userInitials}</span>
         </div>
       </div>
     </header>
