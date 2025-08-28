@@ -23,11 +23,11 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       setIframeError(false);
       setIframeLoading(true);
       
-      // Set a timeout to detect if iframe fails to load
+      // Give iframe more time to load and try to avoid fallback
       const timeout = setTimeout(() => {
         setIframeLoading(false);
-        setIframeError(true);
-      }, 8000); // 8 second timeout
+        // Don't show error immediately, let iframe keep trying
+      }, 15000); // Increased timeout to 15 seconds
       
       return () => clearTimeout(timeout);
     }
@@ -43,9 +43,18 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
     setIframeError(true);
   };
 
-  // Create authenticated URL for iframe
+  // Create authenticated URL for iframe with embed parameters
   const getAuthenticatedUrl = (baseUrl: string) => {
-    return baseUrl; // Use direct URL without token parameters
+    if (!authStatus?.user?.token) {
+      return baseUrl;
+    }
+    
+    // Try different approaches for Tableau embedding
+    const embedUrl = baseUrl
+      .replace('/views/', '/trusted/')
+      .replace('?', `?:embed=yes&:toolbar=no&:tabs=no&`);
+    
+    return embedUrl;
   };
 
   if (!dashboard) {
@@ -83,42 +92,8 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       {/* Dashboard Content */}
       <div className="flex-1 p-4">
         <div className="iframe-container bg-card rounded-lg shadow-sm border border-border overflow-hidden">
-          {isLoading || iframeLoading ? (
-            <div className="absolute inset-0 flex items-center justify-center bg-card" data-testid="container-loading">
-              <div className="text-center">
-                <div className="loading-spinner mx-auto mb-4"></div>
-                <p className="text-muted-foreground">
-                  {isLoading ? "Loading dashboard..." : "Connecting to Tableau..."}
-                </p>
-              </div>
-            </div>
-          ) : iframeError ? (
-            <div className="flex flex-col items-center justify-center h-full p-8" data-testid="container-iframe-fallback">
-              <div className="text-center max-w-md">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-                  <ExternalLink className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4">Open {dashboard.name}</h3>
-                <p className="text-muted-foreground mb-6">
-                  {authStatus?.isAuthenticated 
-                    ? `You're logged in as ${authStatus.user?.name}. Click below to view your dashboard in a new tab where your session is already authenticated.`
-                    : "To view this dashboard, you'll need to authenticate with Tableau Server."
-                  }
-                </p>
-                <button
-                  onClick={() => window.open(dashboard.url, '_blank')}
-                  className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors gap-2"
-                  data-testid="button-open-external"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  Open Dashboard
-                </button>
-                <p className="text-xs text-muted-foreground mt-4">
-                  Due to security restrictions, some dashboards can't be embedded directly.
-                </p>
-              </div>
-            </div>
-          ) : (
+          {/* Always try to show iframe first, with loading overlay */}
+          <div className="relative w-full h-full">
             <iframe
               src={getAuthenticatedUrl(dashboard.url)}
               className="w-full h-full border-0"
@@ -128,7 +103,40 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
               onError={handleIframeError}
               data-testid="iframe-dashboard"
             />
-          )}
+            
+            {(isLoading || iframeLoading) && (
+              <div className="absolute inset-0 flex items-center justify-center bg-card/90" data-testid="container-loading">
+                <div className="text-center">
+                  <div className="loading-spinner mx-auto mb-4"></div>
+                  <p className="text-muted-foreground">
+                    {isLoading ? "Loading dashboard..." : "Connecting to Tableau..."}
+                  </p>
+                </div>
+              </div>
+            )}
+            
+            {iframeError && (
+              <div className="absolute inset-0 flex items-center justify-center bg-card/95" data-testid="container-iframe-fallback">
+                <div className="text-center max-w-md">
+                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                    <ExternalLink className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-4">Dashboard Authentication Required</h3>
+                  <p className="text-muted-foreground mb-6">
+                    Click below to open the {dashboard.name} where your authentication will work properly.
+                  </p>
+                  <button
+                    onClick={() => window.open(dashboard.url, '_blank')}
+                    className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors gap-2"
+                    data-testid="button-open-external"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Open Dashboard
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
