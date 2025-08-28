@@ -38,7 +38,7 @@ export const defaultDashboards: DashboardConfig[] = [
   {
     id: "amazon-dsp",
     name: "Amazon DSP",
-    url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_Youtube/OverallAccountYouTube",
+    url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_AmazonDSP/AmazonDSP",
     icon: "",
     description: "Amazon Demand Side Platform advertising analytics"
   },
