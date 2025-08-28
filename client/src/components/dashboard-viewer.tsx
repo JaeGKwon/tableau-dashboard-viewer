@@ -45,16 +45,8 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
 
   // Create authenticated URL for iframe with embed parameters
   const getAuthenticatedUrl = (baseUrl: string) => {
-    if (!authStatus?.user?.token) {
-      return baseUrl;
-    }
-    
-    // Try different approaches for Tableau embedding
-    const embedUrl = baseUrl
-      .replace('/views/', '/trusted/')
-      .replace('?', `?:embed=yes&:toolbar=no&:tabs=no&`);
-    
-    return embedUrl;
+    // Use the URL as-is since it's already formatted for embedding
+    return baseUrl;
   };
 
   if (!dashboard) {
