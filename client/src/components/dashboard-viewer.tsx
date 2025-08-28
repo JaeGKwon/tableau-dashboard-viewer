@@ -1,5 +1,6 @@
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, ExternalLink } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import type { DashboardConfig } from "@/lib/dashboard-config";
 
 interface DashboardViewerProps {
@@ -8,20 +9,43 @@ interface DashboardViewerProps {
 }
 
 export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) {
+  const [iframeError, setIframeError] = useState(false);
+  const [iframeLoading, setIframeLoading] = useState(true);
+  
   // Get authentication status to include token if available
   const { data: authStatus } = useQuery<{isAuthenticated: boolean; user: any}>({
     queryKey: ["/api/auth/status"],
   });
 
+  // Reset iframe state when dashboard changes
+  useEffect(() => {
+    if (dashboard) {
+      setIframeError(false);
+      setIframeLoading(true);
+      
+      // Set a timeout to detect if iframe fails to load
+      const timeout = setTimeout(() => {
+        setIframeLoading(false);
+        setIframeError(true);
+      }, 8000); // 8 second timeout
+      
+      return () => clearTimeout(timeout);
+    }
+  }, [dashboard]);
+
+  const handleIframeLoad = () => {
+    setIframeLoading(false);
+    setIframeError(false);
+  };
+
+  const handleIframeError = () => {
+    setIframeLoading(false);
+    setIframeError(true);
+  };
+
   // Create authenticated URL for iframe
   const getAuthenticatedUrl = (baseUrl: string) => {
-    if (!authStatus?.user?.token) {
-      return baseUrl;
-    }
-    
-    // For Tableau Server/Cloud, try adding the token as a parameter
-    const separator = baseUrl.includes('?') ? '&' : '?';
-    return `${baseUrl}${separator}:auth_token=${authStatus.user.token}&:refresh=yes`;
+    return baseUrl; // Use direct URL without token parameters
   };
 
   if (!dashboard) {
@@ -59,19 +83,49 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       {/* Dashboard Content */}
       <div className="flex-1 p-4">
         <div className="iframe-container bg-card rounded-lg shadow-sm border border-border overflow-hidden">
-          {isLoading ? (
+          {isLoading || iframeLoading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-card" data-testid="container-loading">
               <div className="text-center">
                 <div className="loading-spinner mx-auto mb-4"></div>
-                <p className="text-muted-foreground">Loading dashboard...</p>
+                <p className="text-muted-foreground">
+                  {isLoading ? "Loading dashboard..." : "Connecting to Tableau..."}
+                </p>
+              </div>
+            </div>
+          ) : iframeError ? (
+            <div className="flex flex-col items-center justify-center h-full p-8" data-testid="container-iframe-fallback">
+              <div className="text-center max-w-md">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                  <ExternalLink className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold mb-4">Open {dashboard.name}</h3>
+                <p className="text-muted-foreground mb-6">
+                  {authStatus?.isAuthenticated 
+                    ? `You're logged in as ${authStatus.user?.name}. Click below to view your dashboard in a new tab where your session is already authenticated.`
+                    : "To view this dashboard, you'll need to authenticate with Tableau Server."
+                  }
+                </p>
+                <button
+                  onClick={() => window.open(dashboard.url, '_blank')}
+                  className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors gap-2"
+                  data-testid="button-open-external"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Open Dashboard
+                </button>
+                <p className="text-xs text-muted-foreground mt-4">
+                  Due to security restrictions, some dashboards can't be embedded directly.
+                </p>
               </div>
             </div>
           ) : (
             <iframe
-              src={authStatus?.user?.token ? getAuthenticatedUrl(dashboard.url) : dashboard.url}
+              src={getAuthenticatedUrl(dashboard.url)}
               className="w-full h-full border-0"
               title={dashboard.name}
               allow="fullscreen"
+              onLoad={handleIframeLoad}
+              onError={handleIframeError}
               data-testid="iframe-dashboard"
             />
           )}
