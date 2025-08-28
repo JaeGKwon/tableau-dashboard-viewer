@@ -102,6 +102,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       `;
 
       // Make authentication request to Tableau Server
+      console.log(`Attempting authentication to: ${tableauServerUrl}/api/3.21/auth/signin`);
+      console.log('XML Payload:', xmlPayload.trim());
+      
       const authResponse = await axios.post(
         `${tableauServerUrl}/api/3.21/auth/signin`,
         xmlPayload,
@@ -110,9 +113,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
             'Content-Type': 'application/xml',
             'Accept': 'application/xml'
           },
-          timeout: 10000
+          timeout: 10000,
+          validateStatus: function (status) {
+            // Accept any status to see what Tableau returns
+            return status < 500;
+          }
         }
       );
+
+      console.log('Tableau Response Status:', authResponse.status);
+      console.log('Tableau Response Headers:', authResponse.headers['content-type']);
+      console.log('Tableau Response Data (first 500 chars):', 
+        typeof authResponse.data === 'string' 
+          ? authResponse.data.substring(0, 500)
+          : JSON.stringify(authResponse.data).substring(0, 500)
+      );
+
+      // Check if the response is successful
+      if (authResponse.status !== 200) {
+        if (authResponse.status === 401) {
+          return res.status(401).json({ message: "Invalid username or password" });
+        }
+        throw new Error(`Tableau Server returned status ${authResponse.status}`);
+      }
+
+      // Validate that we received XML content
+      const contentType = authResponse.headers['content-type'] || '';
+      if (!contentType.includes('xml')) {
+        console.error('Expected XML response but got:', contentType);
+        throw new Error('Tableau Server returned non-XML response');
+      }
 
       // Parse XML response
       const parsedResponse = await parseXml(authResponse.data);
@@ -145,15 +175,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error during Tableau authentication:", error);
       
       if (axios.isAxiosError(error)) {
+        console.log('Axios Error Details:', {
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          data: error.response?.data ? 
+            (typeof error.response.data === 'string' 
+              ? error.response.data.substring(0, 200)
+              : JSON.stringify(error.response.data).substring(0, 200)
+            ) : 'No data',
+          code: error.code,
+          message: error.message
+        });
+        
         if (error.response?.status === 401) {
           return res.status(401).json({ message: "Invalid username or password" });
         }
         if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND') {
-          return res.status(503).json({ message: "Cannot connect to Tableau Server" });
+          return res.status(503).json({ message: "Cannot connect to Tableau Server. Please check the server URL." });
+        }
+        if (error.code === 'ECONNABORTED') {
+          return res.status(408).json({ message: "Connection to Tableau Server timed out" });
         }
       }
       
-      res.status(500).json({ message: "Authentication failed" });
+      // If it's an XML parsing error, provide more specific message
+      if (error.message && error.message.includes('Unexpected close tag')) {
+        return res.status(500).json({ 
+          message: "Invalid response from Tableau Server. Please check server configuration." 
+        });
+      }
+      
+      res.status(500).json({ 
+        message: "Authentication failed", 
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
     }
   });
 
