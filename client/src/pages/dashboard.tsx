@@ -1,57 +1,79 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { Sidebar } from "@/components/sidebar";
 import { DashboardViewer } from "@/components/dashboard-viewer";
 import { LoginPrompt } from "@/components/login-prompt";
 import { defaultDashboards, tableauConfig } from "@/lib/dashboard-config";
+import { apiRequest } from "@/lib/queryClient";
 import type { DashboardConfig } from "@/lib/dashboard-config";
 
 export default function DashboardPage() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [selectedDashboard, setSelectedDashboard] = useState<DashboardConfig | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+
+  // Check authentication status
+  const { data: authStatus, isLoading: isCheckingAuth } = useQuery<{isAuthenticated: boolean; user: any}>({
+    queryKey: ["/api/auth/status"],
+    enabled: !!authToken,
+    refetchInterval: 5 * 60 * 1000, // Check every 5 minutes
+  });
 
   // Query for dashboards from the backend
   const { data: serverDashboards } = useQuery<DashboardConfig[]>({
     queryKey: ["/api/dashboards"],
-    enabled: isLoggedIn,
+    enabled: !!authStatus?.isAuthenticated,
   });
 
   // Use server dashboards if available, otherwise fall back to defaults
   const dashboards = (serverDashboards && Array.isArray(serverDashboards) && serverDashboards.length > 0) ? serverDashboards : defaultDashboards;
 
-  const handleLogin = async () => {
-    setIsLoading(true);
-    
-    try {
-      // In a real implementation, this would handle Tableau authentication
-      // For now, we'll simulate the login process
-      const tableauLoginUrl = tableauConfig.loginUrl;
+  // Login mutation
+  const loginMutation = useMutation<{token: string; userId: string; success: boolean}>(
+    {
+    mutationFn: async (credentials: { username: string; password: string }) => {
+      const response = await fetch("/api/auth/tableau", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(credentials)
+      });
       
-      // Redirect to Tableau server for authentication
-      // window.location.href = tableauLoginUrl;
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Authentication failed');
+      }
       
-      // For demo purposes, simulate successful login
-      setTimeout(() => {
-        setIsLoggedIn(true);
-        setSelectedDashboard(dashboards[0]);
-        setIsLoading(false);
-      }, 2000);
-    } catch (error) {
+      return await response.json();
+    },
+    onSuccess: (data) => {
+      setAuthToken(data.token);
+      setLoginError(null);
+      localStorage.setItem('tableau-auth-token', data.token);
+      localStorage.setItem('tableau-user-id', data.userId);
+      
+      // Invalidate and refetch auth status
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/status"] });
+      
+      // Set first dashboard as selected
+      setTimeout(() => setSelectedDashboard(dashboards[0]), 500);
+    },
+    onError: (error: any) => {
       console.error("Login failed:", error);
-      setIsLoading(false);
+      setLoginError(error.message || "Authentication failed. Please check your credentials.");
     }
+  });
+
+  const handleLogin = (credentials: { username: string; password: string }) => {
+    setLoginError(null);
+    loginMutation.mutate(credentials);
   };
 
   const selectDashboard = (dashboard: DashboardConfig) => {
     setSelectedDashboard(dashboard);
     setIsMobileMenuOpen(false);
-    setIsLoading(true);
-    
-    // Simulate dashboard loading
-    setTimeout(() => setIsLoading(false), 1000);
   };
 
   const handleMobileMenuToggle = () => {
@@ -62,19 +84,23 @@ export default function DashboardPage() {
     setIsMobileMenuOpen(false);
   };
 
-  // Check for authentication state on mount
+  // Check for existing auth token on mount
   useEffect(() => {
-    // In a real implementation, check for existing Tableau session
-    const checkAuthState = () => {
-      const tableauSession = sessionStorage.getItem('tableau-session');
-      if (tableauSession) {
-        setIsLoggedIn(true);
-        setSelectedDashboard(dashboards[0]);
-      }
-    };
-
-    checkAuthState();
+    const savedToken = localStorage.getItem('tableau-auth-token');
+    if (savedToken) {
+      setAuthToken(savedToken);
+    }
   }, []);
+
+  // Invalidate queries when auth token changes
+  useEffect(() => {
+    if (authToken) {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/status"] });
+    }
+  }, [authToken, queryClient]);
+
+  const isLoggedIn = authStatus?.isAuthenticated === true;
+  const isLoading = loginMutation.isPending || isCheckingAuth;
 
   return (
     <div className="h-screen flex flex-col">
@@ -98,11 +124,15 @@ export default function DashboardPage() {
 
         <main className="flex-1 flex flex-col bg-muted">
           {!isLoggedIn ? (
-            <LoginPrompt onLogin={handleLogin} isLoading={isLoading} />
+            <LoginPrompt 
+              onLogin={handleLogin} 
+              isLoading={isLoading}
+              error={loginError || undefined}
+            />
           ) : (
             <DashboardViewer 
               dashboard={selectedDashboard} 
-              isLoading={isLoading}
+              isLoading={false}
             />
           )}
         </main>

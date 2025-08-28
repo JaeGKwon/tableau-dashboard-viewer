@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Dashboard, type InsertDashboard } from "@shared/schema";
+import { type User, type InsertUser, type Dashboard, type InsertDashboard, type UserSession, type InsertUserSession } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 // modify the interface with any CRUD methods
@@ -12,15 +12,20 @@ export interface IStorage {
   createDashboard(dashboard: InsertDashboard): Promise<Dashboard>;
   updateDashboard(id: string, dashboard: Partial<InsertDashboard>): Promise<Dashboard | undefined>;
   deleteDashboard(id: string): Promise<boolean>;
+  createUserSession(session: InsertUserSession): Promise<UserSession>;
+  getUserSessionByTableauId(tableauSessionId: string): Promise<UserSession | undefined>;
+  deactivateUserSession(tableauSessionId: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private dashboards: Map<string, Dashboard>;
+  private userSessions: Map<string, UserSession>;
 
   constructor() {
     this.users = new Map();
     this.dashboards = new Map();
+    this.userSessions = new Map();
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -69,6 +74,37 @@ export class MemStorage implements IStorage {
 
   async deleteDashboard(id: string): Promise<boolean> {
     return this.dashboards.delete(id);
+  }
+
+  async createUserSession(insertSession: InsertUserSession): Promise<UserSession> {
+    const id = randomUUID();
+    const session: UserSession = { 
+      ...insertSession, 
+      id, 
+      createdAt: new Date(),
+      isActive: insertSession.isActive || "true",
+      expiresAt: insertSession.expiresAt || new Date(Date.now() + 4 * 60 * 60 * 1000),
+      userId: insertSession.userId || null,
+      tableauSessionId: insertSession.tableauSessionId || null
+    };
+    this.userSessions.set(id, session);
+    return session;
+  }
+
+  async getUserSessionByTableauId(tableauSessionId: string): Promise<UserSession | undefined> {
+    return Array.from(this.userSessions.values()).find(
+      (session) => session.tableauSessionId === tableauSessionId
+    );
+  }
+
+  async deactivateUserSession(tableauSessionId: string): Promise<boolean> {
+    const session = await this.getUserSessionByTableauId(tableauSessionId);
+    if (session) {
+      session.isActive = "false";
+      this.userSessions.set(session.id, session);
+      return true;
+    }
+    return false;
   }
 }
 
