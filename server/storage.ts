@@ -87,14 +87,25 @@ export class MemStorage implements IStorage {
       userId: insertSession.userId || null,
       tableauSessionId: insertSession.tableauSessionId || null
     };
+    
+    // Store the session
     this.userSessions.set(id, session);
+    console.log(`Session created with ID: ${id}, Tableau ID: ${session.tableauSessionId}`);
+    console.log(`Total sessions in storage: ${this.userSessions.size}`);
+    
     return session;
   }
 
   async getUserSessionByTableauId(tableauSessionId: string): Promise<UserSession | undefined> {
-    return Array.from(this.userSessions.values()).find(
+    console.log(`Looking for session with Tableau ID: ${tableauSessionId}`);
+    console.log(`Total sessions in storage: ${this.userSessions.size}`);
+    
+    const session = Array.from(this.userSessions.values()).find(
       (session) => session.tableauSessionId === tableauSessionId
     );
+    
+    console.log(`Found session:`, session ? `ID: ${session.id}, Active: ${session.isActive}` : 'Not found');
+    return session;
   }
 
   async deactivateUserSession(tableauSessionId: string): Promise<boolean> {

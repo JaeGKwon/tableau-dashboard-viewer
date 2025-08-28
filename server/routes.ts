@@ -199,7 +199,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userEmail: userDetails.email
       };
       
-      await storage.createUserSession(sessionData);
+      console.log('Creating session with data:', sessionData);
+      const createdSession = await storage.createUserSession(sessionData);
+      console.log('Session created successfully:', createdSession.id);
       
       res.json({
         success: true,

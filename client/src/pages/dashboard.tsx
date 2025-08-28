@@ -31,7 +31,7 @@ export default function DashboardPage() {
   const dashboards = (serverDashboards && Array.isArray(serverDashboards) && serverDashboards.length > 0) ? serverDashboards : defaultDashboards;
 
   // Login mutation
-  const loginMutation = useMutation<{token: string; userId: string; success: boolean}>(
+  const loginMutation = useMutation<{token: string; userId: string; success: boolean}, Error, { username: string; password: string }>(
     {
     mutationFn: async (credentials: { username: string; password: string }) => {
       const response = await fetch("/api/auth/tableau", {
