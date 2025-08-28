@@ -44,6 +44,7 @@
     "@tanstack/react-query": "^5.60.5",
     "@types/memoizee": "^0.4.12",
     "@types/xml2js": "^0.4.14",
+    "@upstash/context7-mcp": "^1.0.16",
     "axios": "^1.11.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
