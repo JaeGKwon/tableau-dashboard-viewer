@@ -76,6 +76,33 @@ export default function DashboardPage() {
     loginMutation.mutate(credentials);
   };
 
+  const handleLogout = async () => {
+    try {
+      const authToken = localStorage.getItem('tableau-auth-token');
+      if (authToken) {
+        // Call logout API endpoint
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            'X-Tableau-Auth': authToken,
+            'Content-Type': 'application/json'
+          }
+        });
+      }
+    } catch (error) {
+      console.warn('Logout API call failed, proceeding with local cleanup:', error);
+    } finally {
+      // Clear local state and storage regardless of API call result
+      setAuthToken(null);
+      setSelectedDashboard(null);
+      setLoginError(null);
+      localStorage.removeItem('tableau-auth-token');
+      localStorage.removeItem('tableau-user-id');
+      queryClient.clear();
+      console.log('User logged out successfully');
+    }
+  };
+
   const selectDashboard = (dashboard: DashboardConfig) => {
     setSelectedDashboard(dashboard);
     setIsMobileMenuOpen(false);
@@ -123,6 +150,7 @@ export default function DashboardPage() {
         userInitials="JS"
         onMenuToggle={handleMobileMenuToggle}
         isMobileMenuOpen={isMobileMenuOpen}
+        onLogout={handleLogout}
       />
 
       <div className="flex flex-1 overflow-hidden">
