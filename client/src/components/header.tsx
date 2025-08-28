@@ -41,11 +41,7 @@ export function Header({
       </div>
       
       <div className="flex items-center space-x-4">
-        {isLoggedIn && userName && (
-          <div className="text-sm text-muted-foreground hidden sm:block" data-testid="text-welcome">
-            Welcome, {userName}
-          </div>
-        )}
+        
         <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-medium">
           <span data-testid="text-user-initials">{userInitials}</span>
         </div>
