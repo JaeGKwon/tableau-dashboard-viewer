@@ -29,11 +29,11 @@ export const defaultDashboards: DashboardConfig[] = [
     description: "Programmatic advertising insights and analytics"
   },
   {
-    id: "production-metrics",
-    name: "Production Metrics",
-    url: import.meta.env.VITE_TABLEAU_PRODUCTION_URL || "https://public.tableau.com/views/ProductionMetrics/Dashboard",
+    id: "youtube",
+    name: "YouTube",
+    url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_Youtube/OverallAccountYouTube",
     icon: "",
-    description: "Monitor production efficiency and output"
+    description: "YouTube channel performance and analytics"
   },
   {
     id: "financial-overview",
