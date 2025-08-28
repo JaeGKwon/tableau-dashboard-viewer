@@ -48,16 +48,20 @@ export default function DashboardPage() {
       return await response.json();
     },
     onSuccess: async (data) => {
+      // Update token immediately
       setAuthToken(data.token);
       setLoginError(null);
       localStorage.setItem('tableau-auth-token', data.token);
       localStorage.setItem('tableau-user-id', data.userId);
       
-      // Immediately refetch auth status
-      await refetchAuthStatus();
+      // Clear all queries to force fresh requests with new token
+      queryClient.clear();
       
-      // Set first dashboard as selected
-      setTimeout(() => setSelectedDashboard(dashboards[0]), 100);
+      // Force immediate refetch with new token
+      setTimeout(async () => {
+        await refetchAuthStatus();
+        setSelectedDashboard(dashboards[0]);
+      }, 50);
     },
     onError: (error: any) => {
       console.error("Login failed:", error);
@@ -100,23 +104,11 @@ export default function DashboardPage() {
     }
   }, [authToken, queryClient]);
 
-  // Set auth token in headers for API requests
+  // Update query client when auth token changes
   useEffect(() => {
     if (authToken) {
-      // Update default headers for subsequent requests
-      queryClient.setQueryDefaults(["/api/auth/status"], {
-        queryFn: async () => {
-          const response = await fetch("/api/auth/status", {
-            headers: {
-              'X-Tableau-Auth': authToken
-            }
-          });
-          if (!response.ok) {
-            throw new Error('Failed to check auth status');
-          }
-          return response.json();
-        }
-      });
+      // Clear existing auth status cache when token changes
+      queryClient.removeQueries({ queryKey: ["/api/auth/status"] });
     }
   }, [authToken, queryClient]);
 
