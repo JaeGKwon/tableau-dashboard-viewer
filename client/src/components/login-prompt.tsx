@@ -44,7 +44,7 @@ export function LoginPrompt({ onLogin, isLoading, error }: LoginPromptProps) {
           
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="username" className="text-sm font-medium">Username</Label>
+              <Label htmlFor="username" className="text-base font-semibold text-foreground block text-left">Username</Label>
               <Input
                 id="username"
                 type="text"
@@ -58,7 +58,7 @@ export function LoginPrompt({ onLogin, isLoading, error }: LoginPromptProps) {
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+              <Label htmlFor="password" className="text-base font-semibold text-foreground block text-left">Password</Label>
               <Input
                 id="password"
                 type="password"
