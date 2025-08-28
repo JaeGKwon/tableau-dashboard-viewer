@@ -8,11 +8,11 @@ export interface DashboardConfig {
 
 export const defaultDashboards: DashboardConfig[] = [
   {
-    id: "sales-performance",
-    name: "Sales Performance",
-    url: import.meta.env.VITE_TABLEAU_SALES_URL || "https://public.tableau.com/views/SalesPerformance/Dashboard",
+    id: "executive-dashboard",
+    name: "Executive Dashboard",
+    url: "https://prod-useast-b.online.tableau.com/#/site/mxmanalytics/views/TF_Executive/ExecutiveDashboard",
     icon: "",
-    description: "Track sales metrics and performance indicators"
+    description: "Executive level insights and key performance indicators"
   },
   {
     id: "production-metrics",
