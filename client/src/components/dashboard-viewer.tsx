@@ -23,11 +23,11 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
       setIframeError(false);
       setIframeLoading(true);
       
-      // Give iframe more time to load and try to avoid fallback
+      // Set a reasonable timeout to detect iframe connection issues
       const timeout = setTimeout(() => {
         setIframeLoading(false);
-        // Don't show error immediately, let iframe keep trying
-      }, 15000); // Increased timeout to 15 seconds
+        setIframeError(true);
+      }, 5000); // 5 second timeout - if it doesn't load, show fallback
       
       return () => clearTimeout(timeout);
     }
@@ -109,22 +109,27 @@ export function DashboardViewer({ dashboard, isLoading }: DashboardViewerProps) 
             
             {iframeError && (
               <div className="absolute inset-0 flex items-center justify-center bg-card/95" data-testid="container-iframe-fallback">
-                <div className="text-center max-w-md">
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="text-center max-w-lg p-8">
+                  <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
                     <ExternalLink className="w-8 h-8 text-primary" />
                   </div>
-                  <h3 className="text-xl font-semibold mb-4">Dashboard Authentication Required</h3>
+                  <h3 className="text-xl font-semibold mb-4">Open {dashboard.name}</h3>
                   <p className="text-muted-foreground mb-6">
-                    Click below to open the {dashboard.name} where your authentication will work properly.
+                    You're authenticated as <span className="font-medium">{authStatus?.user?.name || 'User'}</span>. 
+                    Due to Tableau's security settings, this dashboard needs to open in a new tab where 
+                    your session will work seamlessly.
                   </p>
                   <button
                     onClick={() => window.open(dashboard.url, '_blank')}
-                    className="inline-flex items-center px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors gap-2"
+                    className="inline-flex items-center px-8 py-4 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors gap-3 text-lg"
                     data-testid="button-open-external"
                   >
-                    <ExternalLink className="w-4 h-4" />
-                    Open Dashboard
+                    <ExternalLink className="w-5 h-5" />
+                    View Dashboard
                   </button>
+                  <p className="text-xs text-muted-foreground mt-6">
+                    Your authentication token will automatically work in the new tab.
+                  </p>
                 </div>
               </div>
             )}
