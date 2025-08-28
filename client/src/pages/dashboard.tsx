@@ -53,6 +53,7 @@ export default function DashboardPage() {
       setLoginError(null);
       localStorage.setItem('tableau-auth-token', data.token);
       localStorage.setItem('tableau-user-id', data.userId);
+      console.log('Login successful, token saved');
       
       // Clear all queries to force fresh requests with new token
       queryClient.clear();
@@ -70,6 +71,7 @@ export default function DashboardPage() {
   });
 
   const handleLogin = (credentials: { username: string; password: string }) => {
+    console.log('Manual login attempted with username:', credentials.username);
     setLoginError(null);
     loginMutation.mutate(credentials);
   };
@@ -87,15 +89,13 @@ export default function DashboardPage() {
     setIsMobileMenuOpen(false);
   };
 
-  // Check for existing auth token on mount
+  // Clear any existing tokens on mount to force fresh login
   useEffect(() => {
-    const savedToken = localStorage.getItem('tableau-auth-token');
-    if (savedToken) {
-      setAuthToken(savedToken);
-      // Immediately check auth status if we have a saved token
-      refetchAuthStatus();
-    }
-  }, [refetchAuthStatus]);
+    // Clear existing auth tokens to prevent auto-authentication
+    localStorage.removeItem('tableau-auth-token');
+    localStorage.removeItem('tableau-user-id');
+    setAuthToken(null);
+  }, []);
 
   // Invalidate queries when auth token changes
   useEffect(() => {
