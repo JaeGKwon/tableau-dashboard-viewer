@@ -36,11 +36,11 @@ export const defaultDashboards: DashboardConfig[] = [
     description: "YouTube channel performance and analytics"
   },
   {
-    id: "financial-overview",
-    name: "Financial Overview",
-    url: import.meta.env.VITE_TABLEAU_FINANCIAL_URL || "https://public.tableau.com/views/FinancialOverview/Dashboard",
+    id: "amazon-dsp",
+    name: "Amazon DSP",
+    url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_Youtube/OverallAccountYouTube",
     icon: "",
-    description: "View financial performance and trends"
+    description: "Amazon Demand Side Platform advertising analytics"
   },
   {
     id: "quality-control",
