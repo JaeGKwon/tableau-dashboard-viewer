@@ -15,6 +15,20 @@ export const defaultDashboards: DashboardConfig[] = [
     description: "Executive level insights and key performance indicators"
   },
   {
+    id: "paid-social",
+    name: "Paid Social",
+    url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_PaidSocial_17550874999030/OverallAccountPaidSocial",
+    icon: "",
+    description: "Paid social media campaigns and performance metrics"
+  },
+  {
+    id: "programmatic-dashboard",
+    name: "Programmatic Dashboard",
+    url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_Programmatic/OverallAccountProgrammatic",
+    icon: "",
+    description: "Programmatic advertising insights and analytics"
+  },
+  {
     id: "production-metrics",
     name: "Production Metrics",
     url: import.meta.env.VITE_TABLEAU_PRODUCTION_URL || "https://public.tableau.com/views/ProductionMetrics/Dashboard",
