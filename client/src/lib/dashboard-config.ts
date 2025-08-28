@@ -41,20 +41,6 @@ export const defaultDashboards: DashboardConfig[] = [
     url: "https://prod-useast-b.online.tableau.com/t/mxmanalytics/views/TF_AmazonDSP/AmazonDSP",
     icon: "",
     description: "Amazon Demand Side Platform advertising analytics"
-  },
-  {
-    id: "quality-control",
-    name: "Quality Control",
-    url: import.meta.env.VITE_TABLEAU_QUALITY_URL || "https://public.tableau.com/views/QualityControl/Dashboard",
-    icon: "",
-    description: "Quality metrics and compliance tracking"
-  },
-  {
-    id: "supply-chain",
-    name: "Supply Chain",
-    url: import.meta.env.VITE_TABLEAU_SUPPLY_URL || "https://public.tableau.com/views/SupplyChain/Dashboard",
-    icon: "",
-    description: "Supply chain and logistics overview"
   }
 ];
 
