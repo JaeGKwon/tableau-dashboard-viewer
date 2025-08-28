@@ -160,12 +160,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const siteIdFromResponse = site.$.id;
       const userId = parsedResponse.tsResponse.credentials[0].user[0].$.id;
       
-      // Store session in our database
+      // Fetch user details from Tableau Server
+      let userDetails = { name: null, fullName: null, email: null };
+      try {
+        const userDetailsResponse = await axios.get(
+          `${baseServerUrl}/api/3.21/sites/${siteIdFromResponse}/users/${userId}`,
+          {
+            headers: {
+              'X-Tableau-Auth': authToken,
+              'Accept': 'application/xml'
+            },
+            timeout: 5000
+          }
+        );
+        
+        if (userDetailsResponse.status === 200) {
+          const userDetailsParsed = await parseXml(userDetailsResponse.data);
+          const user = userDetailsParsed.tsResponse.user[0].$;
+          userDetails = {
+            name: user.name || null,
+            fullName: user.fullName || user.name || null,
+            email: user.email || null
+          };
+          console.log('User details fetched:', userDetails);
+        }
+      } catch (detailsError) {
+        console.warn('Could not fetch user details:', detailsError.message);
+        // Continue with authentication even if user details fail
+      }
+      
+      // Store session in our database with user details
       const sessionData = {
         userId: userId,
         tableauSessionId: authToken,
         isActive: "true",
-        expiresAt: new Date(Date.now() + 4 * 60 * 60 * 1000) // 4 hours (Tableau default)
+        expiresAt: new Date(Date.now() + 4 * 60 * 60 * 1000), // 4 hours (Tableau default)
+        userName: userDetails.fullName || userDetails.name,
+        userEmail: userDetails.email
       };
       
       await storage.createUserSession(sessionData);
@@ -175,6 +206,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         token: authToken,
         siteId: siteIdFromResponse,
         userId: userId,
+        userName: userDetails.fullName || userDetails.name,
+        userEmail: userDetails.email,
         expiresAt: sessionData.expiresAt,
         message: "Authentication successful"
       });
@@ -237,7 +270,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({
         isAuthenticated: true,
-        user: { id: session.userId, token: authToken },
+        user: {
+          id: session.userId,
+          token: authToken,
+          name: session.userName,
+          email: session.userEmail
+        },
         session: {
           expiresAt: session.expiresAt
         }

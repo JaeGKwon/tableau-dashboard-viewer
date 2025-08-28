@@ -106,7 +106,7 @@ export default function DashboardPage() {
     <div className="h-screen flex flex-col">
       <Header
         isLoggedIn={isLoggedIn}
-        userName={isLoggedIn ? "John Smith" : undefined}
+        userName={isLoggedIn && authStatus?.user?.name ? authStatus.user.name : "User"}
         userInitials="JS"
         onMenuToggle={handleMobileMenuToggle}
         isMobileMenuOpen={isMobileMenuOpen}

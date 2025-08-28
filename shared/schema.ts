@@ -26,6 +26,8 @@ export const userSessions = pgTable("user_sessions", {
   userId: varchar("user_id").references(() => users.id),
   tableauSessionId: text("tableau_session_id"),
   isActive: text("is_active").default("true"),
+  userName: text("user_name"),
+  userEmail: text("user_email"),
   createdAt: timestamp("created_at").defaultNow(),
   expiresAt: timestamp("expires_at"),
 });
