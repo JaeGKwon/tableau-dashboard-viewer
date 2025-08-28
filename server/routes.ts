@@ -92,6 +92,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ message: "Tableau Server URL not configured" });
       }
 
+      // Extract base URL from the full Tableau URL (remove dashboard-specific paths)
+      // Example: https://prod-useast-b.online.tableau.com/#/site/mxmanalytics/projects/1391457 
+      // Should become: https://prod-useast-b.online.tableau.com
+      const urlObj = new URL(tableauServerUrl);
+      const baseServerUrl = `${urlObj.protocol}//${urlObj.host}`;
+
       // Create XML payload for Tableau authentication
       const xmlPayload = `
         <tsRequest>
@@ -102,11 +108,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       `;
 
       // Make authentication request to Tableau Server
-      console.log(`Attempting authentication to: ${tableauServerUrl}/api/3.21/auth/signin`);
+      const authUrl = `${baseServerUrl}/api/3.21/auth/signin`;
+      console.log(`Attempting authentication to: ${authUrl}`);
       console.log('XML Payload:', xmlPayload.trim());
       
       const authResponse = await axios.post(
-        `${tableauServerUrl}/api/3.21/auth/signin`,
+        authUrl,
         xmlPayload,
         {
           headers: {
